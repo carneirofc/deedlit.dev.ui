@@ -223,3 +223,6 @@ graphify-out/cache/semantic/f994b81605a3dbf0a7efdc92bf7d6a8848967eb416e91a181fac
 # Local environment files (docker compose and uv --env-file both read these)
 .env
 .env.local
+
+# Stray Next.js build output from a nested run (.next, node_modules, tsbuildinfo)
+/deedlit.dev/
