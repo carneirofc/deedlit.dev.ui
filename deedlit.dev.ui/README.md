@@ -34,10 +34,10 @@ or the other, not both.
 @import "@carneirofc/ui/styles-core.css";
 
 /* Self-host "Sora" / "IBM Plex Mono" with your own @font-face, or pick other families.
-   Without either, `font-sans` / `font-mono` have no fallback and use the browser default. */
+   Without either, text falls back to the system sans-serif and monospace fonts. */
 :root {
-  --font-display: ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-display: "Inter";
+  --font-mono: "JetBrains Mono";
 }
 ```
 

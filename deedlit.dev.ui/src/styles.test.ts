@@ -13,6 +13,12 @@ describe("stylesheets", () => {
     assert.match(core, /--ui-ink:/);
   });
 
+  it("ends the font theme entries in a generic family", () => {
+    const core = read("styles/styles-core.css");
+    assert.match(core, /--font-sans: var\(--font-display\),[^;]*\bsans-serif;/);
+    assert.match(core, /--font-mono: var\(--font-mono\),[^;]*\bmonospace;/);
+  });
+
   it("composes styles.css from the fonts and the core only", () => {
     const css = read("styles/styles.css");
     assert.deepEqual(importsOf(css), ["./fonts.css", "./styles-core.css"]);

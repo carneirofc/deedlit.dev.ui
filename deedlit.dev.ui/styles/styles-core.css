@@ -387,8 +387,10 @@ html[data-theme="dark"] {
 @theme inline {
   --color-background: var(--bg-0);
   --color-foreground: var(--text-0);
-  --font-sans: var(--font-display);
-  --font-mono: var(--font-mono);
+  /* Generic families last: "Sora" / "IBM Plex Mono" may be blocked or, with this
+   * file on its own, not loaded at all. */
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
   --color-panel: var(--panel-white);
   --color-panel-border: var(--panel-border);
   --color-panel-border-strong: var(--panel-border-strong);
