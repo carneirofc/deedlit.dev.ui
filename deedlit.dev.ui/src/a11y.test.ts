@@ -6,7 +6,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { loadSource } from "../test/load-source.mjs";
 
-const [activity, tagSelect] = await loadSource("ActivityDock.tsx", "TagSelect.tsx");
+const [activity, gallery, tagSelect] = await loadSource(
+  "ActivityDock.tsx",
+  "Gallery.tsx",
+  "TagSelect.tsx"
+);
 
 const render = (component: ComponentType<never>, props: object) =>
   renderToStaticMarkup(createElement(component as ComponentType<object>, props));
@@ -31,5 +35,20 @@ describe("TagSelect", () => {
     assert.match(html, /role="combobox"/);
     assert.match(html, /aria-expanded="false"/);
     assert.doesNotMatch(html, /aria-controls|role="listbox"/);
+  });
+});
+
+describe("Gallery", () => {
+  it("reveals the hover actions when one of them has keyboard focus", () => {
+    const html = render(gallery.default, {
+      items: ["x"],
+      getKey: (item: string) => item,
+      renderMedia: () => "media",
+      renderOverlay: () => createElement("button", { type: "button" }, "Delete")
+    });
+    const overlay = html.match(/<div class="([^"]*)"><button type="button">Delete/)?.[1] ?? "";
+    assert.match(overlay, /\bopacity-0\b/);
+    assert.match(overlay, /has-focus-visible:opacity-100/);
+    assert.match(overlay, /has-focus-visible:pointer-events-auto/);
   });
 });
