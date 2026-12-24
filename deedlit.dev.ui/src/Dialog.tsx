@@ -1,8 +1,9 @@
 "use client";
 
 import { Dialog as RadixDialog } from "radix-ui";
-import { type ComponentPropsWithoutRef, type ElementRef, forwardRef, type ReactNode } from "react";
+import { type ComponentPropsWithoutRef, type ElementRef, forwardRef } from "react";
 
+import { XIcon } from "./Icons";
 import { BORDER_PATTERNS, cn, INTERACTION_PATTERNS, SPACING_PATTERNS } from "./utils";
 
 export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -104,19 +105,7 @@ export const DialogContent = forwardRef<ElementRef<typeof RadixDialog.Content>, 
                 INTERACTION_PATTERNS.focusRing
               )}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 6L6 18" />
-                <path d="M6 6l12 12" />
-              </svg>
+              <XIcon />
               <span className="sr-only">{closeLabel}</span>
             </RadixDialog.Close>
           ) : null}
@@ -193,5 +182,3 @@ export function DialogFooter({ className, children, ...props }: ComponentPropsWi
     </div>
   );
 }
-
-export type { ReactNode };

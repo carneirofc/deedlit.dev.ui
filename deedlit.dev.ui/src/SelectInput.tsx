@@ -2,7 +2,8 @@
 
 import { forwardRef, type SelectHTMLAttributes } from "react";
 
-import { cn, SPACING_PATTERNS } from "./utils";
+import { CONTROL_SIZE_CLASS_NAMES } from "./lib/control-size";
+import { cn } from "./utils";
 
 export type SelectInputSize = "sm" | "md";
 
@@ -12,11 +13,6 @@ export type SelectInputProps = SelectHTMLAttributes<HTMLSelectElement> & {
 
 const BASE_CLASS_NAME = "cyber-input outline-none";
 
-const SIZE_CLASS_NAMES: Record<SelectInputSize, string> = {
-  sm: cn("rounded-lg", SPACING_PATTERNS.controlSm, "text-ui-xs"),
-  md: cn("rounded-xl", SPACING_PATTERNS.controlMd, "text-ui-sm")
-};
-
 const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(function SelectInput(
   { className, controlSize = "md", ...props },
   ref
@@ -24,7 +20,7 @@ const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(function Sel
   return (
     <select
       ref={ref}
-      className={cn(BASE_CLASS_NAME, SIZE_CLASS_NAMES[controlSize], className)}
+      className={cn(BASE_CLASS_NAME, CONTROL_SIZE_CLASS_NAMES[controlSize], className)}
       {...props}
     />
   );
