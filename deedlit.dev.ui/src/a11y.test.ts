@@ -1,5 +1,6 @@
 // Regression tests for accessibility fixes, asserted on server-rendered markup.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -59,5 +60,20 @@ describe("WarningList", () => {
     const element = warningList.default.render({ warnings: ["same", "same"] }, null);
     const keys = element.props.children.map((child: { key: string }) => child.key);
     assert.equal(new Set(keys).size, 2);
+  });
+});
+
+describe("reduced motion", () => {
+  it("pairs every movement transition utility with a motion-reduce override", () => {
+    const src = new URL("./", import.meta.url);
+    const files = readdirSync(src).filter((f) => f.endsWith(".tsx") && !f.includes(".stories."));
+    const offenders = files.flatMap((file) =>
+      [...readFileSync(new URL(file, src), "utf8").matchAll(/"[^"\n]*"/g)]
+        .map(([literal]) => literal)
+        .filter((s) => /\btransition-(all|transform|\[(width|height|transform)[^\]]*\])/.test(s))
+        .filter((s) => !/motion-(reduce|safe):transition/.test(s))
+        .map((s) => `${file}: ${s}`)
+    );
+    assert.deepEqual(offenders, []);
   });
 });

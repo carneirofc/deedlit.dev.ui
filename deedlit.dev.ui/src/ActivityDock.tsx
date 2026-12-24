@@ -127,7 +127,7 @@ function ActivityRow({ a, onDismiss }: { a: Activity; onDismiss: (id: string) =>
         <div className="flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-ui-bg-soft">
             <div
-              className="h-full rounded-full bg-accent-cyan transition-all"
+              className="h-full rounded-full bg-accent-cyan transition-all motion-reduce:transition-none"
               style={{ width: `${percent}%` }}
             />
           </div>
