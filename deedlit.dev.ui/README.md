@@ -12,6 +12,9 @@ Usage:
   @import "@carneirofc/ui/styles.css";
   ```
 
+  `styles.css` loads Sora and IBM Plex Mono from `fonts.gstatic.com`. To avoid that, see
+  [Without remote fonts](#without-remote-fonts).
+
   The form-control defaults (`button, input, select, textarea`: `font: inherit` and the
   shared transition) live in `@layer base`, so any Tailwind utility on those elements
   (`text-xs`, `font-*`, `transition-*`, `duration-*`) wins without `!`.
@@ -19,10 +22,57 @@ Usage:
   `motion-safe:`-gated, and the base transition drops `transform`/`translate`/`scale`
   under `reduce`. The user can override this with the effects settings below.
 
+### Without remote fonts
+
+`@carneirofc/ui/styles-core.css` is the same system minus the remote `@font-face` rules, so
+it makes no third-party request (no visitor IPs sent to Google, works under a strict
+`font-src`/`style-src` CSP). `styles.css` is just `fonts.css` + `styles-core.css`; import one
+or the other, not both.
+
+```css
+@import "tailwindcss";
+@import "@carneirofc/ui/styles-core.css";
+
+/* Self-host "Sora" / "IBM Plex Mono" with your own @font-face, or pick other families.
+   Without either, `font-sans` / `font-mono` have no fallback and use the browser default. */
+:root {
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+}
+```
+
+## Theme toggle
+
+`ThemeToggleButton` sets `<html data-theme="light|dark">`. It is exported from the package root
+and, without the rest of the library, from `@carneirofc/ui/theme-toggle`:
+
+```tsx
+import { ThemeToggleButton } from "@carneirofc/ui/theme-toggle";
+
+<header className="flex items-center">
+  <ThemeToggleButton placement="inline" className="ml-auto" />
+</header>;
+```
+
+| Prop | Default | |
+| --- | --- | --- |
+| `placement` | `"floating"` | `"floating"`: fixed, draggable, remembers its position. `"inline"`: normal flow, none of that |
+| `label` | `"Toggle theme"` | Accessible name. A string stays constant and `aria-pressed` (pressed = dark) carries the state. `{ light, dark }` names what a click does from each theme, drops `aria-pressed`, and needs `children` that name the button until hydration |
+| `title` | per placement | Tooltip: a string, or `{ light, dark }` |
+| `children` | moon icon | Replaces the icon |
+| `readTheme` / `writeTheme` | `localStorage["ui-theme"]` | Custom persistence |
+
+- **Persistence:** the theme is stored only when the user toggles it. Until then each page load
+  follows `prefers-color-scheme` (or a `data-theme="dark"` already on `<html>`).
+- **Tailwind** must see the component to generate the icon's utilities:
+  `@source "../node_modules/@carneirofc/ui/dist";` (path relative to your CSS file).
+- **No flash on static/SSR pages:** the component runs after first paint, so set `data-theme`
+  from a small inline script in `<head>` using the same `ui-theme` key.
+
 ## Interaction effects
 
 Hover lift, press scale, the pointer-follow glow and the pointer cursor are styled
-once in `styles/styles.css` and composed by the components:
+once in `styles/styles-core.css` and composed by the components:
 
 | Class / token | What it does |
 | --- | --- |
@@ -99,7 +149,7 @@ Conventions:
 - Prefer `testId` for test selectors (mapped to `data-testid`).
 - Use `className` for styling overrides and keep components presentation-focused.
 - Prefer shared primitives (`SurfacePanel`, `TextInput`, `SelectInput`, `TextAreaInput`, `StatusBadge`) before writing one-off class bundles.
-- Keep primitives token-driven (CSS variables) so theme behavior stays centralized in `styles/styles.css`.
+- Keep primitives token-driven (CSS variables) so theme behavior stays centralized in `styles/styles-core.css`.
 
 ## Storybook
 
@@ -131,8 +181,10 @@ pnpm --filter @carneirofc/ui build-storybook  # static build into storybook-stat
 pnpm --filter @carneirofc/ui test   # node --test on src/**/*.test.ts
 ```
 
-Unit tests cover the pure modules in `src/lib/`. They use Node's built-in test runner
-(Node strips the TypeScript types), so there is no test dependency. Test files import
-siblings with a `.ts` extension and are excluded from the build.
+They use Node's built-in test runner (Node strips the TypeScript types), so there is no test
+dependency. Tests of the pure modules in `src/lib/` import siblings with a `.ts` extension.
+Component tests load `.tsx` through `test/load-source.mjs` (Vite) and assert on
+`react-dom/server` markup; effects and events do not run there. Test files are excluded from
+the build.
 - See the **Introduction** page in Storybook for the story-authoring template.
 

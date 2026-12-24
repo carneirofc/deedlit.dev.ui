@@ -496,7 +496,7 @@ export function Gallery<T>({
             {check}
             {armHint}
             {!selectMode && renderOverlay && (
-              <div className="pointer-events-none absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+              <div className="pointer-events-none absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 has-focus-visible:pointer-events-auto has-focus-visible:opacity-100">
                 {renderOverlay(item, ctx)}
               </div>
             )}

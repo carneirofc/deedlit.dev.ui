@@ -31,8 +31,12 @@ const WarningList = forwardRef<HTMLDivElement, WarningListProps>(function Warnin
         className
       )}
     >
-      {warnings.map((warning) => (
-        <p key={warning} data-testid={entryTestId ?? (testId ? `${testId}-entry` : undefined)}>
+      {warnings.map((warning, index) => (
+        <p
+          // biome-ignore lint/suspicious/noArrayIndexKey: static text lines that may repeat; the text already discriminates.
+          key={`${warning}-${index}`}
+          data-testid={entryTestId ?? (testId ? `${testId}-entry` : undefined)}
+        >
           {warning}
         </p>
       ))}

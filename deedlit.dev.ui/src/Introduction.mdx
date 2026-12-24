@@ -13,6 +13,7 @@ workspace. These primitives back both `deedlit.dev` and `deedlit.dev.comfyhelper
 import { OutlineButton, SurfacePanel, TextInput } from "@carneirofc/ui";
 // Import the design-system stylesheet once in your app shell:
 import "@carneirofc/ui/styles.css";
+// or, without the fonts.gstatic.com webfonts: "@carneirofc/ui/styles-core.css"
 ```
 
 ## Component catalog
@@ -37,7 +38,7 @@ from the package entry point and documented in the sidebar.
 ### Forms & controls
 
 `OutlineButton` · `CopyButton` · `TextInput` · `TextAreaInput` · `SelectInput` ·
-`Checkbox` · `SegmentedControl` · `DropdownMenu`
+`Checkbox` · `SegmentedControl` · `DropdownMenu` · `ThemeToggleButton`
 
 ### Feedback & status
 
@@ -57,13 +58,12 @@ from the package entry point and documented in the sidebar.
 
 These reach a backend filesystem-browse endpoint or carry app-specific data, so
 they live in the package but are not part of the presentational story set:
-`DirectoryPicker` · `PathInput` · `TagSelect` · `FilterSelectionCard` ·
-`ThemeToggleButton`.
+`DirectoryPicker` · `PathInput` · `TagSelect` · `FilterSelectionCard`.
 
 ## Conventions
 
 - **Token-driven theming.** Components style themselves through CSS variables
-  defined in `styles/styles.css`. Light/dark is switched by setting
+  defined in `styles/styles-core.css`. Light/dark is switched by setting
   `data-theme="dark"` on the document element — use the **Theme** toolbar control
   above to preview both.
 - **`testId` for selectors.** Prefer `testId` (mapped to `data-testid`) over

@@ -10,5 +10,5 @@ description: "Use when authoring or refactoring shared UI components, styling to
 - Support `className` overrides without breaking the component's default token-driven styling.
 - Forward `testId` as `data-testid` so consuming apps can use stable selectors.
 - Use controlled/uncontrolled patterns consistently when the component exposes mutable value state.
-- Keep design tokens in `styles/styles.css`; do not scatter new theme constants across component files.
+- Keep design tokens in `styles/styles-core.css`; do not scatter new theme constants across component files.
 - Preserve the package's export hygiene: if a new component is public, add it to the entrypoint and keep types exported alongside it.

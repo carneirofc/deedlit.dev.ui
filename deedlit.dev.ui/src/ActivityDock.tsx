@@ -127,7 +127,7 @@ function ActivityRow({ a, onDismiss }: { a: Activity; onDismiss: (id: string) =>
         <div className="flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-ui-bg-soft">
             <div
-              className="h-full rounded-full bg-accent-cyan transition-all"
+              className="h-full rounded-full bg-accent-cyan transition-all motion-reduce:transition-none"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -268,6 +268,7 @@ export function ActivityToasts({
       {toasts.map((t) => (
         <div
           key={t.id}
+          role={t.status === "error" ? "alert" : "status"}
           className={`pointer-events-auto flex max-w-[20rem] items-start gap-2 rounded-lg border px-3 py-2 text-ui-xs shadow-panel-lg backdrop-blur-xl ${
             t.status === "success"
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"

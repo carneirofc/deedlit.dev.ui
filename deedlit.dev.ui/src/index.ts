@@ -179,7 +179,11 @@ export type { TextAreaInputProps, TextAreaInputSize } from "./TextAreaInput";
 export { default as TextAreaInput } from "./TextAreaInput";
 export type { TextInputProps, TextInputSize } from "./TextInput";
 export { default as TextInput } from "./TextInput";
-export type { ThemeMode, ThemeToggleButtonProps } from "./ThemeToggleButton";
+export type {
+  ThemeMode,
+  ThemeToggleButtonProps,
+  ThemeTogglePlacement
+} from "./ThemeToggleButton";
 export { default as ThemeToggleButton } from "./ThemeToggleButton";
 export type { ToastProps, ToastRole, ToastTone } from "./Toast";
 export { default as Toast } from "./Toast";

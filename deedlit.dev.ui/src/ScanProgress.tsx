@@ -122,7 +122,7 @@ const ScanProgress = forwardRef<HTMLDivElement, ScanProgressProps>(function Scan
 
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:color-mix(in_oklab,var(--surface-1)_84%,transparent)]">
         <div
-          className="h-full rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent-cyan)_80%,#001f2b)_0%,color-mix(in_oklab,var(--accent-pink)_78%,#220025)_58%,color-mix(in_oklab,var(--accent-lime)_72%,#02281b)_100%)] transition-[width] duration-300"
+          className="h-full rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent-cyan)_80%,#001f2b)_0%,color-mix(in_oklab,var(--accent-pink)_78%,#220025)_58%,color-mix(in_oklab,var(--accent-lime)_72%,#02281b)_100%)] transition-[width] duration-300 motion-reduce:transition-none"
           style={{ width: `${displayProgress}%` }}
         />
       </div>
