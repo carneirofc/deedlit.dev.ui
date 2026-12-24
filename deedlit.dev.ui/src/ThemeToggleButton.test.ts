@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { loadSource } from "../test/load-source.mjs";
 
-const [{ default: ThemeToggleButton }] = await loadSource("ThemeToggleButton.tsx");
+const [entry, barrel] = await loadSource("theme-toggle.ts", "index.ts");
+const { ThemeToggleButton } = entry;
 
 const render = (props: object = {}, children?: string) =>
   renderToStaticMarkup(createElement(ThemeToggleButton, props, children));
@@ -37,5 +39,23 @@ describe("ThemeToggleButton", () => {
     assert.match(html, /title="Switch"/);
     assert.match(html, />Moon<\/button>$/);
     assert.doesNotMatch(html, /<svg/);
+  });
+});
+
+describe("./theme-toggle entry", () => {
+  it("exposes the same component as the barrel", () => {
+    assert.equal(ThemeToggleButton, barrel.ThemeToggleButton);
+    assert.equal(entry.default, ThemeToggleButton);
+  });
+
+  it("is exported with the same conditions as the barrel", () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    assert.deepEqual(pkg.exports["./theme-toggle"], {
+      source: "./src/theme-toggle.ts",
+      types: "./dist/theme-toggle.d.ts",
+      import: "./dist/theme-toggle.js",
+      default: "./dist/theme-toggle.js"
+    });
+    assert.deepEqual(Object.keys(pkg.exports["./theme-toggle"]), Object.keys(pkg.exports["."]));
   });
 });
