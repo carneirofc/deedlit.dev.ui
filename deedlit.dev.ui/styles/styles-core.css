@@ -1229,6 +1229,37 @@ body::after {
   outline-offset: 2px;
 }
 
+/* In-flow variant (`placement="inline"`): the same look without the fixed,
+ * draggable parts. In `@layer components`, so utilities in `className` win. */
+@layer components {
+  .theme-toggle-inline {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--panel-border);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--surface-0) 88%, transparent);
+    color: var(--text-1);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .theme-toggle-inline:hover {
+    background: color-mix(in oklab, var(--surface-1) 78%, var(--accent-cyan) 22%);
+    color: var(--text-0);
+  }
+
+  .theme-toggle-inline:focus-visible {
+    outline: 2px solid var(--panel-border-strong);
+    outline-offset: 2px;
+  }
+}
+
 /* ── Generic motion + scroll utilities ────────────────────────────────
  * App-agnostic helpers shared across apps. Token-independent so they are
  * safe to ship from the design system. (Promoted from deedlit.dev globals.)
