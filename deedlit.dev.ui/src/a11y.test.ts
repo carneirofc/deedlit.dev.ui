@@ -1,4 +1,4 @@
-// Regression tests for accessibility fixes, asserted on server-rendered markup.
+// Regression tests for accessibility and markup fixes, asserted on server-rendered markup.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
@@ -52,6 +52,29 @@ describe("Gallery", () => {
     assert.match(overlay, /\bopacity-0\b/);
     assert.match(overlay, /has-focus-visible:opacity-100/);
     assert.match(overlay, /has-focus-visible:pointer-events-auto/);
+  });
+});
+
+describe("Gallery links", () => {
+  const hrefFor = (href: string) =>
+    render(gallery.default, {
+      items: ["x"],
+      getKey: (item: string) => item,
+      getHref: () => href,
+      renderMedia: () => "media"
+    }).match(/ href="([^"]*)"/)?.[1];
+
+  // Gallery passes `getHref` through as is: React 19 (the peer dependency)
+  // replaces script URLs, so the component needs no filter of its own.
+  it("cannot be used to run a script URL", () => {
+    for (const href of ["javascript:alert(1)", " JaVa\nScript:alert(1)"]) {
+      assert.match(hrefFor(href) ?? "", /^javascript:throw new Error\(/);
+    }
+  });
+
+  it("keeps ordinary URLs", () => {
+    assert.equal(hrefFor("/image/1"), "/image/1");
+    assert.equal(hrefFor("https://example.com/a"), "https://example.com/a");
   });
 });
 
