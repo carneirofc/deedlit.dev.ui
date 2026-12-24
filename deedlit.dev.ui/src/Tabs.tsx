@@ -52,7 +52,7 @@ export const TabsTrigger = forwardRef<
         INTERACTION_PATTERNS.press,
         "enabled:hover:bg-[color:var(--ui-bg-soft)]",
         "focus-visible:ring-2 focus-visible:ring-[color-mix(in_oklab,var(--accent-cyan)_45%,transparent)]",
-        "data-[state=active]:border-ui-active data-[state=active]:bg-[color:var(--ui-bg-active)] data-[state=active]:text-[color:var(--ui-ink-highlight)]",
+        "data-[state=active]:border-ui-border-active data-[state=active]:bg-[color:var(--ui-bg-active)] data-[state=active]:text-[color:var(--ui-ink-highlight)]",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className
       )}

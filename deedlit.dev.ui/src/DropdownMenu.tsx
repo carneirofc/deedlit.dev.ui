@@ -108,7 +108,7 @@ export const DropdownMenuSeparator = forwardRef<
   return (
     <RadixDropdownMenu.Separator
       ref={ref}
-      className={cn("my-1 h-px bg-ui-faint", className)}
+      className={cn("my-1 h-px bg-ui-border-faint", className)}
       {...props}
     />
   );

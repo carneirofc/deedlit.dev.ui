@@ -38,14 +38,7 @@ const KeyValueField = forwardRef<HTMLDivElement, KeyValueFieldProps>(function Ke
       >
         {label}
       </p>
-      <p
-        className={cn(
-          "mt-1 break-words text-ui-sm text-[color:var(--ui-ink-primary)]",
-          valueClassName
-        )}
-      >
-        {value}
-      </p>
+      <p className={cn("mt-1 break-words text-ui-sm text-ui-ink", valueClassName)}>{value}</p>
     </div>
   );
 });

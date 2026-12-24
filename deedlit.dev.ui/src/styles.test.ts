@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -28,5 +28,43 @@ describe("stylesheets", () => {
       assert.ok(pkg.files.includes(`styles/${file}`), `files: ${file}`);
       assert.ok(pkg.sideEffects.includes(`./styles/${file}`), `sideEffects: ${file}`);
     }
+  });
+});
+
+describe("names used by the components", () => {
+  // Comments mention CSS names too, so strip them first.
+  const sources = readdirSync(new URL("./", import.meta.url), { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file) && !/\.(stories|test)\./.test(file))
+    .map((file) => ({
+      file,
+      code: read(`src/${file}`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "")
+    }));
+  const core = read("styles/styles-core.css");
+
+  it("only reads CSS variables that styles-core.css defines", () => {
+    const defined = new Set([...core.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    const missing = sources.flatMap(({ file, code }) =>
+      [...code.matchAll(/(?:var\(|-\()(--[\w-]+)/g)]
+        .filter((m) => !defined.has(m[1]))
+        .map((m) => `${file}: ${m[1]}`)
+    );
+    assert.deepEqual(missing, []);
+  });
+
+  // `bg-ui-*` and friends exist only as `--color-ui-*` / `--shadow-ui-*` theme
+  // entries. `border-ui-*` also exists as plain classes, which Tailwind cannot
+  // combine with a variant: `hover:border-ui-active` compiles to nothing.
+  it("only uses ui-* colour classes that compile", () => {
+    const classes =
+      /(?<![\w-])((?:[^\s"'`:]+:)*)((?:bg|text|border|ring|divide|outline|shadow|fill|stroke)-(ui-[a-z-]+))(?![\w-])/g;
+    const missing = sources.flatMap(({ file, code }) =>
+      [...code.matchAll(classes)]
+        .filter(([, variants, name, token]) => {
+          const inTheme = core.includes(`--color-${token}:`) || core.includes(`--shadow-${token}:`);
+          return !(inTheme || (variants === "" && core.includes(`.${name} {`)));
+        })
+        .map(([match]) => `${file}: ${match}`)
+    );
+    assert.deepEqual(missing, []);
   });
 });

@@ -26,11 +26,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         neutral:
-          "border-ui-strong bg-panel text-[color:var(--ui-ink-accent)] shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--ui-border-active)_45%,transparent)] hover:border-ui-active hover:bg-[color:var(--ui-bg-soft)] fx-hover:shadow-[0_16px_28px_-20px_color-mix(in_oklab,var(--ui-border-active)_62%,transparent)] active:bg-[color:var(--ui-bg-active)]",
+          "border-ui-strong bg-panel text-[color:var(--ui-ink-accent)] shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--ui-border-active)_45%,transparent)] hover:bg-[color:var(--ui-bg-soft)] fx-hover:shadow-[0_16px_28px_-20px_color-mix(in_oklab,var(--ui-border-active)_62%,transparent)] active:bg-[color:var(--ui-bg-active)]",
         danger:
           "border-rose-300 bg-[color:var(--ui-bg-card)] text-rose-700 shadow-[0_10px_24px_-18px_rgba(225,29,72,0.35)] hover:border-rose-400 hover:bg-error fx-hover:shadow-[0_16px_28px_-20px_rgba(225,29,72,0.5)] active:bg-rose-100",
         ghost:
-          "cyber-button-ghost border-ui-strong bg-[color:var(--surface-0)]/55 text-[color:var(--ui-ink)] shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--ui-border-active)_38%,transparent)] hover:border-ui-active hover:bg-[color:var(--ui-bg-soft)] fx-hover:shadow-[0_16px_28px_-20px_color-mix(in_oklab,var(--ui-border-active)_54%,transparent)] active:bg-[color:var(--ui-bg-soft)]",
+          "cyber-button-ghost border-ui-strong bg-[color:var(--surface-0)]/55 text-[color:var(--ui-ink)] shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--ui-border-active)_38%,transparent)] hover:bg-[color:var(--ui-bg-soft)] fx-hover:shadow-[0_16px_28px_-20px_color-mix(in_oklab,var(--ui-border-active)_54%,transparent)] active:bg-[color:var(--ui-bg-soft)]",
         accent:
           "cyber-button border-transparent text-[color:var(--text-0)] shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--panel-border-strong)_45%,transparent)] hover:border-transparent fx-hover:shadow-[0_16px_28px_-20px_color-mix(in_oklab,var(--panel-border-strong)_62%,transparent)] active:bg-[color:color-mix(in_oklab,var(--surface-0)_55%,var(--accent-cyan)_45%)]"
       },

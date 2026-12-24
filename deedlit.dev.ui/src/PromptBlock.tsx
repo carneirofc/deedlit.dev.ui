@@ -10,7 +10,7 @@ import { cn } from "./utils";
 export type PromptBlockTone = "positive" | "negative" | "neutral";
 
 export const promptBlockTextVariants = cva(
-  "mt-2 max-h-36 overflow-auto whitespace-pre-wrap rounded-lg p-2 text-ui-xs text-[color:var(--ui-ink-primary)]",
+  "mt-2 max-h-36 overflow-auto whitespace-pre-wrap rounded-lg p-2 text-ui-xs text-ui-ink",
   {
     variants: {
       tone: {
