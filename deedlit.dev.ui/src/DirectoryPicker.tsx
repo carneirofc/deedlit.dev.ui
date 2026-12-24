@@ -13,6 +13,7 @@ import {
 } from "./Dialog";
 import { ChevronRightIcon, DocumentIcon, FolderIcon } from "./Icons";
 import OutlineButton from "./OutlineButton";
+import { cn, INTERACTION_PATTERNS } from "./utils";
 
 interface FsEntry {
   name: string;
@@ -51,22 +52,12 @@ export interface DirectoryPickerProps {
   browseEndpoint?: string;
 }
 
-/**
- * Modal that browses the server filesystem (via `browseEndpoint`) and returns
- * the absolute path of a chosen folder. Navigate into the target folder, then
- * confirm with "Select this folder".
- */
-export function DirectoryPicker({
-  open,
-  initialPath,
-  title = "Select a folder",
-  onClose,
-  onSelect,
-  browseEndpoint = DEFAULT_FS_BROWSE_ENDPOINT
-}: DirectoryPickerProps) {
+/** Loads folder listings from `browseEndpoint`; `null` asks for the roots view. */
+function useDirectoryBrowser(browseEndpoint: string) {
   const [data, setData] = useState<FsBrowseResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Text of the editable path field; follows the folder being shown. */
   const [manual, setManual] = useState("");
 
   const browse = useCallback(
@@ -90,6 +81,76 @@ export function DirectoryPicker({
     },
     [browseEndpoint]
   );
+
+  return { data, loading, error, manual, setManual, browse };
+}
+
+const LISTING_NOTE_CLASS = "p-4 text-ui-sm text-ui-ink-muted";
+
+/** Body of the listing box: a status line, or the entries with folders clickable. */
+function DirectoryListing({
+  data,
+  loading,
+  error,
+  onOpenFolder
+}: {
+  data: FsBrowseResult | null;
+  loading: boolean;
+  error: string | null;
+  onOpenFolder: (path: string) => void;
+}) {
+  if (loading && !data) return <p className={LISTING_NOTE_CLASS}>Loading…</p>;
+  if (error) return <p className="p-4 text-ui-sm text-error-ink">{error}</p>;
+  if (!data || data.entries.length === 0) {
+    return <p className={LISTING_NOTE_CLASS}>This folder is empty.</p>;
+  }
+  return (
+    <ul className="divide-y divide-ui-border/50">
+      {data.entries.map((entry) =>
+        entry.isDirectory ? (
+          <li key={entry.path}>
+            <button
+              type="button"
+              onClick={() => onOpenFolder(entry.path)}
+              data-testid={`directory-picker-entry-${entry.path}`}
+              className={cn(
+                "ui-interactive flex w-full items-center gap-2 px-3 py-2 text-left text-ui-sm text-ui-ink hover:bg-accent-cyan/10",
+                INTERACTION_PATTERNS.focusRingInset
+              )}
+            >
+              <FolderIcon className="h-4 w-4 text-accent-cyan" />
+              <span className="truncate">{entry.name}</span>
+              <ChevronRightIcon className="ml-auto h-4 w-4 text-ui-ink-faint" />
+            </button>
+          </li>
+        ) : (
+          <li
+            key={entry.path}
+            className="flex items-center gap-2 px-3 py-2 text-ui-sm text-ui-ink-faint"
+          >
+            <DocumentIcon className="h-4 w-4" />
+            <span className="truncate">{entry.name}</span>
+          </li>
+        )
+      )}
+    </ul>
+  );
+}
+
+/**
+ * Modal that browses the server filesystem (via `browseEndpoint`) and returns
+ * the absolute path of a chosen folder. Navigate into the target folder, then
+ * confirm with "Select this folder".
+ */
+export function DirectoryPicker({
+  open,
+  initialPath,
+  title = "Select a folder",
+  onClose,
+  onSelect,
+  browseEndpoint = DEFAULT_FS_BROWSE_ENDPOINT
+}: DirectoryPickerProps) {
+  const { data, loading, error, manual, setManual, browse } = useDirectoryBrowser(browseEndpoint);
 
   // On open: load the roots view first (always succeeds, populates drive
   // shortcuts), then try to descend into the current value if there is one.
@@ -179,7 +240,11 @@ export function DirectoryPicker({
                   type="button"
                   onClick={() => browse(root.path)}
                   data-testid={`directory-picker-root-${root.path}`}
-                  className="rounded-full border border-ui-border bg-ui-bg-soft px-2.5 py-1 font-mono text-ui-2xs text-ui-ink-muted ui-interactive ui-press hover:border-accent-cyan hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+                  className={cn(
+                    "rounded-full border border-ui-border bg-ui-bg-soft px-2.5 py-1 font-mono text-ui-2xs text-ui-ink-muted hover:border-accent-cyan hover:text-accent-cyan",
+                    INTERACTION_PATTERNS.press,
+                    INTERACTION_PATTERNS.focusRingFlush
+                  )}
                 >
                   {root.label}
                 </button>
@@ -189,40 +254,7 @@ export function DirectoryPicker({
 
           {/* Listing */}
           <div className="mt-3 h-72 overflow-auto rounded-xl border border-ui-border bg-ui-bg/40 custom-scrollbar">
-            {loading && !data ? (
-              <p className="p-4 text-ui-sm text-ui-ink-muted">Loading…</p>
-            ) : error ? (
-              <p className="p-4 text-ui-sm text-error-ink">{error}</p>
-            ) : !data || data.entries.length === 0 ? (
-              <p className="p-4 text-ui-sm text-ui-ink-muted">This folder is empty.</p>
-            ) : (
-              <ul className="divide-y divide-ui-border/50">
-                {data.entries.map((entry) =>
-                  entry.isDirectory ? (
-                    <li key={entry.path}>
-                      <button
-                        type="button"
-                        onClick={() => browse(entry.path)}
-                        data-testid={`directory-picker-entry-${entry.path}`}
-                        className="ui-interactive flex w-full items-center gap-2 px-3 py-2 text-left text-ui-sm text-ui-ink hover:bg-accent-cyan/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--ui-ring-focus)]"
-                      >
-                        <FolderIcon className="h-4 w-4 text-accent-cyan" />
-                        <span className="truncate">{entry.name}</span>
-                        <ChevronRightIcon className="ml-auto h-4 w-4 text-ui-ink-faint" />
-                      </button>
-                    </li>
-                  ) : (
-                    <li
-                      key={entry.path}
-                      className="flex items-center gap-2 px-3 py-2 text-ui-sm text-ui-ink-faint"
-                    >
-                      <DocumentIcon className="h-4 w-4" />
-                      <span className="truncate">{entry.name}</span>
-                    </li>
-                  )
-                )}
-              </ul>
-            )}
+            <DirectoryListing data={data} loading={loading} error={error} onOpenFolder={browse} />
           </div>
         </DialogBody>
 
