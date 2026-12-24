@@ -57,8 +57,8 @@ import { ThemeToggleButton } from "@carneirofc/ui/theme-toggle";
 | Prop | Default | |
 | --- | --- | --- |
 | `placement` | `"floating"` | `"floating"`: fixed, draggable, remembers its position. `"inline"`: normal flow, none of that |
-| `label` | `"Toggle theme"` | Accessible name. Keep it constant; `aria-pressed` (pressed = dark) carries the state |
-| `title` | per placement | Tooltip |
+| `label` | `"Toggle theme"` | Accessible name. A string stays constant and `aria-pressed` (pressed = dark) carries the state. `{ light, dark }` names what a click does from each theme, drops `aria-pressed`, and needs `children` that name the button until hydration |
+| `title` | per placement | Tooltip: a string, or `{ light, dark }` |
 | `children` | moon icon | Replaces the icon |
 | `readTheme` / `writeTheme` | `localStorage["ui-theme"]` | Custom persistence |
 

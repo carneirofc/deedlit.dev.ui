@@ -40,6 +40,13 @@ describe("ThemeToggleButton", () => {
     assert.match(html, />Moon<\/button>$/);
     assert.doesNotMatch(html, /<svg/);
   });
+
+  it("leaves a per-theme label and title to the client, without aria-pressed", () => {
+    const text = { light: "Go dark", dark: "Go light" };
+    const html = render({ label: text, title: text }, "Go dark");
+    assert.doesNotMatch(html, /aria-label|aria-pressed|title=/);
+    assert.match(html, />Go dark<\/button>$/);
+  });
 });
 
 describe("./theme-toggle entry", () => {

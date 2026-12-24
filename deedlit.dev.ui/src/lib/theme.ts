@@ -6,6 +6,9 @@
 
 export type ThemeMode = "light" | "dark";
 
+/** A constant text, or one per current theme saying what a click does from it. */
+export type ThemeText = string | Readonly<Record<ThemeMode, string>>;
+
 export type DragPosition = { x: number; y: number };
 
 /** `localStorage` key holding an explicit user choice. */
@@ -52,6 +55,12 @@ export function resolveInitialTheme(read: () => ThemeMode | null = readStoredThe
   } catch {
     return "light";
   }
+}
+
+/** The text for the current theme; `null` means the theme is not known yet. */
+export function resolveThemeText(text: ThemeText, theme: ThemeMode | null): string | undefined {
+  if (typeof text === "string") return text;
+  return theme ? text[theme] : undefined;
 }
 
 /** Mirror the theme onto `<html data-theme>`. Does not persist it. */

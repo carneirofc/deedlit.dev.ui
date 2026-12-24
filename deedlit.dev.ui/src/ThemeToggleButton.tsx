@@ -18,8 +18,10 @@ import {
   loadDragPosition,
   readStoredTheme,
   resolveInitialTheme,
+  resolveThemeText,
   saveDragPosition,
   type ThemeMode,
+  type ThemeText,
   writeStoredTheme
 } from "./lib/theme";
 
@@ -46,13 +48,21 @@ export interface ThemeToggleButtonProps {
    */
   placement?: ThemeTogglePlacement;
   /**
-   * Accessible name. Keep it independent of the current theme: the state is
-   * already exposed through `aria-pressed` (pressed = dark).
+   * Accessible name. A string names the button once and for all, and
+   * `aria-pressed` (pressed = dark) carries the state. A text per theme names
+   * the action instead, so `aria-pressed` is left out: a changing name and a
+   * changing state would contradict each other.
+   *
+   * The server cannot know the theme, so a text per theme is absent until
+   * hydration. Until then `children` name the button.
    * @default "Toggle theme"
    */
-  label?: string;
-  /** Tooltip. Defaults to a short hint matching the placement. */
-  title?: string;
+  label?: ThemeText;
+  /**
+   * Tooltip, constant or per theme (absent until hydration, like `label`).
+   * Defaults to a short hint matching the placement.
+   */
+  title?: ThemeText;
   /** Replaces the default moon icon. */
   children?: ReactNode;
 }
@@ -180,6 +190,7 @@ export default function ThemeToggleButton({
   // The server renders "light". Hydration does not patch mismatched attributes,
   // so match it first and expose the real state in the following render.
   const hydrated = useHydrated();
+  const knownTheme = hydrated ? theme : null;
 
   useEffect(() => {
     applyTheme(theme);
@@ -200,10 +211,10 @@ export default function ThemeToggleButton({
       data-testid="theme-toggle-button"
       onClick={handleClick}
       {...buttonProps}
-      aria-label={label}
-      aria-pressed={hydrated && theme === "dark"}
+      aria-label={resolveThemeText(label, knownTheme)}
+      aria-pressed={typeof label === "string" ? knownTheme === "dark" : undefined}
       className={[...placementClass, className ?? ""].filter(Boolean).join(" ")}
-      title={title}
+      title={resolveThemeText(title, knownTheme)}
       suppressHydrationWarning={true}
     >
       {children ?? (

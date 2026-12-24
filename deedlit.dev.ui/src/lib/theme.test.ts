@@ -8,6 +8,7 @@ import {
   POSITION_STORAGE_KEY,
   parseDragPosition,
   resolveInitialTheme,
+  resolveThemeText,
   THEME_STORAGE_KEY,
   type ThemeMode
 } from "./theme.ts";
@@ -127,5 +128,20 @@ describe("parseDragPosition", () => {
     assert.equal(loadDragPosition(), null);
     store.set(POSITION_STORAGE_KEY, '{"x":10,"y":20}');
     assert.deepEqual(loadDragPosition(), { x: 10, y: 20 });
+  });
+});
+
+describe("resolveThemeText", () => {
+  const text = { light: "Go dark", dark: "Go light" };
+
+  it("returns a constant text whatever the theme", () => {
+    assert.equal(resolveThemeText("Toggle", null), "Toggle");
+    assert.equal(resolveThemeText("Toggle", "dark"), "Toggle");
+  });
+
+  it("follows the theme, and is absent while the theme is unknown", () => {
+    assert.equal(resolveThemeText(text, "light"), "Go dark");
+    assert.equal(resolveThemeText(text, "dark"), "Go light");
+    assert.equal(resolveThemeText(text, null), undefined);
   });
 });
