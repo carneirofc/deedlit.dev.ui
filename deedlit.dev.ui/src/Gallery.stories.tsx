@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMemo, useState } from "react";
 
 import { Gallery, type GalleryViewMode } from "./Gallery";
+import OutlineButton from "./OutlineButton";
 
 interface Tile {
   id: string;
@@ -84,6 +85,67 @@ export const Windowed: Story = {
             >
               {t.index}
             </div>
+          )}
+        />
+      </div>
+    );
+  }
+};
+
+const VIEW_MODES: GalleryViewMode[] = ["grid", "masonry", "list"];
+
+/**
+ * Every slot in use: links (even tiles), captions, hover actions and
+ * multi-select. Hold Ctrl/Cmd to see the select hint, Ctrl/Cmd+click to start
+ * selecting; clearing the selection leaves select mode.
+ */
+export const Selection: Story = {
+  render: () => {
+    const [view, setView] = useState<GalleryViewMode>("grid");
+    const [selected, setSelected] = useState<readonly string[]>([]);
+    const [opened, setOpened] = useState("none");
+    const items = useMemo(() => makeTiles(6), []);
+    return (
+      <div className="min-h-screen bg-ui-bg p-4 text-ui-sm text-ui-ink">
+        <div className="mb-4 flex items-center gap-3">
+          {VIEW_MODES.map((mode) => (
+            <OutlineButton
+              key={mode}
+              variant={mode === view ? "accent" : "neutral"}
+              onClick={() => setView(mode)}
+              data-testid={`view-${mode}`}
+            >
+              {mode}
+            </OutlineButton>
+          ))}
+          <span>
+            Opened: {opened}. Selected: {selected.length}.
+          </span>
+        </div>
+        <Gallery<Tile>
+          items={items}
+          getKey={(t) => t.id}
+          viewMode={view}
+          gridClassName="grid grid-cols-3 gap-3"
+          masonryClassName="columns-3 gap-3"
+          cardClassName="overflow-hidden rounded-lg border border-ui-border"
+          mediaClassName="w-full"
+          getHref={(t) => (t.index % 2 === 0 ? `#${t.id}` : undefined)}
+          onOpen={(_, t) => setOpened(t.id)}
+          selectOnCtrlClick={true}
+          selectMode={selected.length > 0}
+          isSelected={(t) => selected.includes(t.id)}
+          onToggleSelect={(t) =>
+            setSelected((ids) =>
+              ids.includes(t.id) ? ids.filter((id) => id !== t.id) : [...ids, t.id]
+            )
+          }
+          renderMedia={(t) => (
+            <div className="h-24 min-w-24" style={{ backgroundColor: `hsl(${t.hue} 70% 60%)` }} />
+          )}
+          renderMeta={(t) => <p className="p-2">{t.id}</p>}
+          renderOverlay={(_, ctx) => (
+            <OutlineButton onClick={ctx.toggleSelect}>Select</OutlineButton>
           )}
         />
       </div>
