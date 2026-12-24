@@ -40,7 +40,7 @@ describe("windowAround", () => {
 
   it("keeps items mounted behind the viewport, aligned to a full row", () => {
     // 30 rows above: first item on screen is 180; 180 - 80 = 100, aligned to 96.
-    assert.deepEqual(windowAround({ ...base, firstTop: -3000 }), { start: 96, end: 296 });
+    assert.deepEqual(windowAround({ ...base, firstTop: -3000 }), { start: 96, end: 300 });
   });
 
   it("measures from the first mounted card, not from the first item", () => {
@@ -48,10 +48,13 @@ describe("windowAround", () => {
     assert.deepEqual(moved, windowAround({ ...base, firstTop: -3000 }));
   });
 
-  it("covers the last item when scrolled past the end", () => {
-    const { start, end } = windowAround({ ...base, firstTop: -1e6 });
-    assert.equal(start % 6, 0);
-    assert.ok(end >= 498 && end <= 500, `end ${end}`);
+  it("reaches the last item for any column count", () => {
+    for (let cols = 1; cols <= 12; cols++) {
+      const geometry = { cols, rowH: 100 };
+      const { start, end } = windowAround({ ...base, geometry, firstTop: -1e6 });
+      assert.equal(start % cols, 0, `${cols} columns: start`);
+      assert.equal(end, 500, `${cols} columns: end`);
+    }
   });
 });
 

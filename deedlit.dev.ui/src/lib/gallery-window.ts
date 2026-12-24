@@ -54,9 +54,10 @@ export function windowAround(options: {
   // the viewport, so it encodes the scroll offset on its own.)
   const rowsAbove = Math.round(-firstTop / rowH);
   const viewportFirst = Math.max(0, firstIndex + rowsAbove * cols);
-  let start = Math.max(0, Math.min(viewportFirst - behindCount, itemCount - windowCount));
-  start -= start % cols; // align to a full row so the top spacer is exact
-  return { start, end: Math.min(itemCount, start + windowCount) };
+  const wanted = Math.max(0, Math.min(viewportFirst - behindCount, itemCount - windowCount));
+  // Align the start down to a full row so the top spacer is exact, but not the
+  // end: at the bottom that would leave the last items unmounted for good.
+  return { start: wanted - (wanted % cols), end: Math.min(itemCount, wanted + windowCount) };
 }
 
 /** Heights of the spacers standing in for the items outside `range`. */
