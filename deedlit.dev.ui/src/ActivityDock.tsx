@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { cn, INTERACTION_PATTERNS } from "./utils";
+
 export type ActivityStatus = "pending" | "running" | "success" | "error";
 
 export interface ActivityProgress {
@@ -30,36 +32,40 @@ export interface Activity {
   endedAt?: number;
 }
 
-function statusChip(status: ActivityStatus): string {
-  switch (status) {
-    case "pending":
-    case "running":
-      return "bg-sky-500/15 text-sky-500";
-    case "success":
-      return "bg-emerald-500/15 text-emerald-500";
-    case "error":
-      return "bg-rose-500/15 text-rose-500";
-  }
-}
+const STATUS_LABELS: Record<ActivityStatus, string> = {
+  pending: "queued",
+  running: "running",
+  success: "done",
+  error: "failed"
+};
 
-function statusLabel(status: ActivityStatus): string {
-  switch (status) {
-    case "pending":
-      return "queued";
-    case "running":
-      return "running";
-    case "success":
-      return "done";
-    case "error":
-      return "failed";
-  }
-}
+const STATUS_CHIPS: Record<ActivityStatus, string> = {
+  pending: "bg-sky-500/15 text-sky-500",
+  running: "bg-sky-500/15 text-sky-500",
+  success: "bg-emerald-500/15 text-emerald-500",
+  error: "bg-rose-500/15 text-rose-500"
+};
 
-function Spinner({ className = "" }: { className?: string }) {
+/** Still queued or running; every other activity has settled. */
+const isActive = (a: Activity) => a.status === "pending" || a.status === "running";
+
+function Spinner({ className }: { className?: string }) {
   return (
     <span
-      className={`inline-block motion-safe:animate-spin rounded-full border-2 border-current border-t-transparent ${className}`}
+      className={cn(
+        "inline-block h-3 w-3 motion-safe:animate-spin rounded-full border-2 border-current border-t-transparent text-sky-500",
+        className
+      )}
       aria-hidden="true"
+    />
+  );
+}
+
+/** Coloured dot for settled work. */
+function StatusDot({ failed, className }: { failed: boolean; className?: string }) {
+  return (
+    <span
+      className={cn("h-2 w-2 rounded-full", failed ? "bg-rose-500" : "bg-emerald-500", className)}
     />
   );
 }
@@ -70,7 +76,7 @@ function pct(a: Activity): number | null {
 }
 
 function ActivityRow({ a, onDismiss }: { a: Activity; onDismiss: (id: string) => void }) {
-  const active = a.status === "pending" || a.status === "running";
+  const active = isActive(a);
   const percent = pct(a);
 
   return (
@@ -80,13 +86,9 @@ function ActivityRow({ a, onDismiss }: { a: Activity; onDismiss: (id: string) =>
     >
       <div className="flex items-center gap-2">
         {active ? (
-          <Spinner className="h-3 w-3 shrink-0 text-sky-500" />
+          <Spinner className="shrink-0" />
         ) : (
-          <span
-            className={`h-2 w-2 shrink-0 rounded-full ${
-              a.status === "success" ? "bg-emerald-500" : "bg-rose-500"
-            }`}
-          />
+          <StatusDot failed={a.status === "error"} className="shrink-0" />
         )}
         <span className="min-w-0 flex-1 truncate text-ui-xs text-ui-ink" title={a.label}>
           {a.label}
@@ -101,14 +103,21 @@ function ActivityRow({ a, onDismiss }: { a: Activity; onDismiss: (id: string) =>
           </span>
         )}
         <span
-          className={`shrink-0 rounded-full px-1.5 py-0.5 text-ui-2xs font-medium ${statusChip(a.status)}`}
+          className={cn(
+            "shrink-0 rounded-full px-1.5 py-0.5 text-ui-2xs font-medium",
+            STATUS_CHIPS[a.status]
+          )}
         >
-          {statusLabel(a.status)}
+          {STATUS_LABELS[a.status]}
         </span>
         <button
           type="button"
           onClick={() => onDismiss(a.id)}
-          className="ui-interactive ui-press shrink-0 rounded text-ui-2xs text-ui-ink-muted hover:text-ui-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+          className={cn(
+            "shrink-0 rounded text-ui-2xs text-ui-ink-muted hover:text-ui-ink",
+            INTERACTION_PATTERNS.press,
+            INTERACTION_PATTERNS.focusRingFlush
+          )}
           aria-label="Dismiss"
           data-testid={`activity-dismiss-${a.id}`}
         >
@@ -162,9 +171,9 @@ export function ActivityDock({ activities, onDismiss, onClearFinished }: Activit
 
   if (activities.length === 0) return null;
 
-  const active = activities.filter((a) => a.status === "pending" || a.status === "running").length;
+  const active = activities.filter(isActive).length;
   const errors = activities.filter((a) => a.status === "error").length;
-  const finished = activities.filter((a) => a.status === "success" || a.status === "error").length;
+  const finished = activities.length - active;
 
   const pillLabel =
     active > 0
@@ -186,7 +195,11 @@ export function ActivityDock({ activities, onDismiss, onClearFinished }: Activit
               <button
                 type="button"
                 onClick={onClearFinished}
-                className="ui-interactive ui-press rounded-md border border-ui-border/70 px-2 py-0.5 text-ui-2xs text-ui-ink-muted hover:bg-accent-cyan/10 hover:text-ui-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+                className={cn(
+                  "rounded-md border border-ui-border/70 px-2 py-0.5 text-ui-2xs text-ui-ink-muted hover:bg-accent-cyan/10 hover:text-ui-ink",
+                  INTERACTION_PATTERNS.press,
+                  INTERACTION_PATTERNS.focusRingFlush
+                )}
                 data-testid="activity-clear"
               >
                 Clear finished
@@ -204,17 +217,15 @@ export function ActivityDock({ activities, onDismiss, onClearFinished }: Activit
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="pointer-events-auto flex items-center gap-2 rounded-full border border-ui-border/70 bg-ui-bg/95 px-3 py-2 text-ui-xs font-medium shadow-panel-lg backdrop-blur-xl ui-interactive ui-lift hover:border-accent-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+        className={cn(
+          "pointer-events-auto flex items-center gap-2 rounded-full border border-ui-border/70 bg-ui-bg/95 px-3 py-2 text-ui-xs font-medium shadow-panel-lg backdrop-blur-xl hover:border-accent-cyan/60",
+          INTERACTION_PATTERNS.lift,
+          INTERACTION_PATTERNS.focusRingFlush
+        )}
         data-testid="activity-pill"
         aria-expanded={open}
       >
-        {active > 0 ? (
-          <span className="inline-block h-3 w-3 motion-safe:animate-spin rounded-full border-2 border-sky-500 border-t-transparent" />
-        ) : errors > 0 ? (
-          <span className="h-2 w-2 rounded-full bg-rose-500" />
-        ) : (
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-        )}
+        {active > 0 ? <Spinner /> : <StatusDot failed={errors > 0} />}
         <span className={errors > 0 && active === 0 ? "text-rose-500" : "text-ui-ink"}>
           {pillLabel}
         </span>
@@ -248,7 +259,7 @@ export function ActivityToasts({
 
   const toasts = activities
     .filter((a) => {
-      if ((a.status !== "success" && a.status !== "error") || a.endedAt === undefined) return false;
+      if (isActive(a) || a.endedAt === undefined) return false;
       const ttl = a.status === "error" ? errorTtlMs : successTtlMs;
       return now - a.endedAt < ttl;
     })
