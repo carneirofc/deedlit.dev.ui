@@ -115,6 +115,9 @@ function TagSelect({
     return out;
   }, [suggestions, remote, fetchSuggestions, value, draft, maxSuggestions]);
 
+  // The listbox is only in the DOM while there is something to pick.
+  const listVisible = open && filtered.length > 0;
+
   const commit = (next: string[]) => {
     onChange(next);
     onCommit?.(next);
@@ -201,8 +204,8 @@ function TagSelect({
           data-testid={testId ? `${testId}-input` : undefined}
           className="min-w-[6rem] flex-1 bg-transparent text-ui-sm outline-none placeholder:text-ui-ink-muted"
           role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
+          aria-expanded={listVisible}
+          aria-controls={listVisible ? listId : undefined}
           aria-activedescendant={
             open && active < filtered.length ? `${listId}-option-${active}` : undefined
           }
@@ -210,7 +213,7 @@ function TagSelect({
         />
       </div>
 
-      {open && filtered.length > 0 && (
+      {listVisible && (
         <div
           id={listId}
           role="listbox"
