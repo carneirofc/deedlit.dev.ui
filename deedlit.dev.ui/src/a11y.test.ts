@@ -6,10 +6,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { loadSource } from "../test/load-source.mjs";
 
-const [activity, gallery, tagSelect] = await loadSource(
+const [activity, gallery, tagSelect, warningList] = await loadSource(
   "ActivityDock.tsx",
   "Gallery.tsx",
-  "TagSelect.tsx"
+  "TagSelect.tsx",
+  "WarningList.tsx"
 );
 
 const render = (component: ComponentType<never>, props: object) =>
@@ -50,5 +51,13 @@ describe("Gallery", () => {
     assert.match(overlay, /\bopacity-0\b/);
     assert.match(overlay, /has-focus-visible:opacity-100/);
     assert.match(overlay, /has-focus-visible:pointer-events-auto/);
+  });
+});
+
+describe("WarningList", () => {
+  it("gives repeated warnings distinct keys", () => {
+    const element = warningList.default.render({ warnings: ["same", "same"] }, null);
+    const keys = element.props.children.map((child: { key: string }) => child.key);
+    assert.equal(new Set(keys).size, 2);
   });
 });
