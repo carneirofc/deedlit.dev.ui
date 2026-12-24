@@ -17,6 +17,8 @@
   },
   "files": [
     "dist",
+    "styles/fonts.css",
+    "styles/styles-core.css",
     "styles/styles.css",
     "README.md"
   ],
@@ -30,6 +32,8 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "sideEffects": [
+    "./styles/fonts.css",
+    "./styles/styles-core.css",
     "./styles/styles.css"
   ],
   "exports": {
@@ -41,6 +45,9 @@
     },
     "./styles.css": {
       "default": "./styles/styles.css"
+    },
+    "./styles-core.css": {
+      "default": "./styles/styles-core.css"
     }
   },
   "dependencies": {
