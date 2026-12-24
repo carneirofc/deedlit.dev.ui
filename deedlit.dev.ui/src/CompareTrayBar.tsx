@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { cn } from "./utils";
+import { cn, INTERACTION_PATTERNS } from "./utils";
 
 export type CompareTrayItem = {
   id: string;
@@ -31,8 +31,11 @@ export type CompareTrayBarProps = {
   renderCompareAction: (opts: { className: string; disabled: boolean; count: number }) => ReactNode;
 };
 
-const COMPARE_ACTION_BASE =
-  "ui-interactive ui-lift rounded-lg px-3 py-2 text-ui-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]";
+const COMPARE_ACTION_BASE = cn(
+  "rounded-lg px-3 py-2 text-ui-xs font-medium",
+  INTERACTION_PATTERNS.lift,
+  INTERACTION_PATTERNS.focusRingFlush
+);
 const COMPARE_ACTION_ENABLED = "bg-accent-cyan text-ui-bg-deep hover:opacity-90";
 const COMPARE_ACTION_DISABLED =
   "pointer-events-none border border-ui-border/50 text-ui-ink-muted opacity-50";
@@ -91,7 +94,11 @@ export function CompareTrayBar({
               <button
                 type="button"
                 onClick={() => onRemove(item.id)}
-                className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full border border-ui-border/70 bg-ui-bg text-ui-2xs text-ui-ink-muted ui-interactive ui-press hover:border-rose-400 hover:text-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+                className={cn(
+                  "absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full border border-ui-border/70 bg-ui-bg text-ui-2xs text-ui-ink-muted hover:border-rose-400 hover:text-rose-500",
+                  INTERACTION_PATTERNS.press,
+                  INTERACTION_PATTERNS.focusRingFlush
+                )}
                 aria-label={removeLabel}
                 data-testid={`compare-tray-remove-${item.id}`}
               >
@@ -111,7 +118,11 @@ export function CompareTrayBar({
         <button
           type="button"
           onClick={onClear}
-          className="ui-interactive ui-press rounded-lg border border-ui-border/70 px-2.5 py-2 text-ui-xs text-ui-ink-muted hover:border-ui-border hover:text-ui-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+          className={cn(
+            "rounded-lg border border-ui-border/70 px-2.5 py-2 text-ui-xs text-ui-ink-muted hover:border-ui-border hover:text-ui-ink",
+            INTERACTION_PATTERNS.press,
+            INTERACTION_PATTERNS.focusRingFlush
+          )}
           data-testid="compare-tray-clear"
         >
           {clearLabel}

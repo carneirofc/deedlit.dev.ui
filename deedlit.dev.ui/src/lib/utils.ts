@@ -106,6 +106,10 @@ export const INTERACTION_PATTERNS = {
   focusRing:
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--ui-bg)]",
 
+  /** Focus ring drawn against the box, without the offset gap: chips and small buttons. */
+  focusRingFlush:
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]",
+
   /** Focus ring drawn inside the box, for full-bleed rows and triggers. */
   focusRingInset:
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--ui-ring-focus)]",
