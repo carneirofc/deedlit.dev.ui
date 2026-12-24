@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { cn } from "./utils";
+import { filterSuggestions, hasTag } from "./lib/tag-suggestions";
+import { cn, INTERACTION_PATTERNS } from "./utils";
 
 export interface TagSelectProps {
   /** Currently selected tags (controlled). */
@@ -46,6 +47,38 @@ const VARIANT = {
   }
 } as const;
 
+const FETCH_DEBOUNCE_MS = 150;
+
+/**
+ * Live server-backed suggestions: debounce the draft and fetch while the
+ * dropdown is open. The latest result wins; a stale in-flight one is dropped.
+ */
+function useRemoteSuggestions(
+  fetchSuggestions: TagSelectProps["fetchSuggestions"],
+  draft: string,
+  open: boolean
+): string[] {
+  const [remote, setRemote] = useState<string[]>([]);
+  useEffect(() => {
+    if (!(fetchSuggestions && open)) return;
+    let alive = true;
+    const handle = setTimeout(() => {
+      fetchSuggestions(draft.trim())
+        .then((r) => {
+          if (alive) setRemote(r);
+        })
+        .catch(() => {
+          /* keep the previous list on a transient failure */
+        });
+    }, FETCH_DEBOUNCE_MS);
+    return () => {
+      alive = false;
+      clearTimeout(handle);
+    };
+  }, [draft, open, fetchSuggestions]);
+  return remote;
+}
+
 /**
  * Chip multi-select with free-typing + autocomplete. Type and press Enter or
  * comma to add a tag; click a suggestion to add it; Backspace on an empty input
@@ -69,51 +102,23 @@ function TagSelect({
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [remote, setRemote] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const styles = VARIANT[variant];
 
-  const has = (tag: string) => value.some((v) => v.toLowerCase() === tag.toLowerCase());
-
-  // Live server-backed suggestions: debounce the draft and fetch while the
-  // dropdown is open. The latest result wins; a stale in-flight one is dropped.
-  useEffect(() => {
-    if (!(fetchSuggestions && open)) return;
-    let alive = true;
-    const handle = setTimeout(() => {
-      fetchSuggestions(draft.trim())
-        .then((r) => {
-          if (alive) setRemote(r);
-        })
-        .catch(() => {
-          /* keep the previous list on a transient failure */
-        });
-    }, 150);
-    return () => {
-      alive = false;
-      clearTimeout(handle);
-    };
-  }, [draft, open, fetchSuggestions]);
-
-  const filtered = useMemo(() => {
-    const pool = fetchSuggestions ? remote : suggestions;
-    const q = draft.trim().toLowerCase();
-    const seen = new Set(value.map((v) => v.toLowerCase()));
-    const out: string[] = [];
-    for (const s of pool) {
-      const key = s.toLowerCase();
-      if (seen.has(key)) continue;
-      // Local suggestions are substring-filtered here; remote ones are already
-      // prefix-matched server-side, so they pass through (avoids mid-type flicker
-      // while a debounced fetch catches up to the draft).
-      if (!fetchSuggestions && q && !key.includes(q)) continue;
-      seen.add(key);
-      out.push(s);
-      if (out.length >= maxSuggestions) break;
-    }
-    return out;
-  }, [suggestions, remote, fetchSuggestions, value, draft, maxSuggestions]);
+  const remote = useRemoteSuggestions(fetchSuggestions, draft, open);
+  const filtered = useMemo(
+    () =>
+      filterSuggestions({
+        pool: fetchSuggestions ? remote : suggestions,
+        selected: value,
+        // Remote suggestions are already prefix-matched server-side, so they pass
+        // through (avoids mid-type flicker while a debounced fetch catches up).
+        query: fetchSuggestions ? "" : draft,
+        limit: maxSuggestions
+      }),
+    [suggestions, remote, fetchSuggestions, value, draft, maxSuggestions]
+  );
 
   // The listbox is only in the DOM while there is something to pick.
   const listVisible = open && filtered.length > 0;
@@ -125,7 +130,7 @@ function TagSelect({
 
   const add = (raw: string) => {
     const tag = raw.trim();
-    if (!tag || has(tag)) {
+    if (!tag || hasTag(value, tag)) {
       setDraft("");
       return;
     }
@@ -183,7 +188,11 @@ function TagSelect({
               }}
               aria-label={`Remove ${tag}`}
               data-testid={testId ? `${testId}-remove-${tag}` : undefined}
-              className="ui-interactive ui-press rounded-sm opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ui-ring-focus)]"
+              className={cn(
+                "rounded-sm opacity-70 hover:opacity-100 focus-visible:opacity-100",
+                INTERACTION_PATTERNS.press,
+                INTERACTION_PATTERNS.focusRingFlush
+              )}
             >
               ×
             </button>
