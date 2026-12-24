@@ -10,7 +10,7 @@ This package is the shared React UI library used by both Next.js apps. It owns r
 - Keep components presentation-focused; domain state, API calls, and app routing should stay in the consuming apps.
 
 ## Styling Rules
-- Use the shared token system in `styles/styles.css` instead of hardcoded app-specific colors.
+- Use the shared token system in `styles/styles-core.css` instead of hardcoded app-specific colors.
 - Preserve theme behavior through CSS variables and existing token names.
 - Use the package utilities and `cn()`-style composition patterns to keep class merging predictable.
 
