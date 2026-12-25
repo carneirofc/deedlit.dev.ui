@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "pnpm run infra:up && pnpm run dev:migrate && mprocs",
-    "lint": "biome lint .",
+    "lint": "biome lint . && pnpm run lint:comments && pnpm run lint:python",
+    "lint:comments": "node scripts/check-comments.mjs && uv run --no-project python scripts/check_comments.py",
+    "lint:python": "uvx ruff@0.17.1 check .",
     "lint:fix": "biome lint . --write",
     "format": "biome format .",
     "format:write": "biome format . --write",
@@ -53,7 +55,8 @@
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
     "concurrently": "^10.0.5",
-    "lefthook": "^2.1.17"
+    "lefthook": "^2.1.17",
+    "vite": "^8.3.2"
   },
   "packageManager": "pnpm@11.28.4",
   "engines": {

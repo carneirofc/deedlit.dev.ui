@@ -29,5 +29,9 @@ pre-push:
   jobs:
     - name: biome
       run: pnpm exec biome ci --changed --since=origin/master --no-errors-on-unmatched
+    - name: comments
+      run: pnpm run lint:comments
+    - name: python
+      run: pnpm run lint:python
     - name: typecheck
       run: pnpm typecheck
