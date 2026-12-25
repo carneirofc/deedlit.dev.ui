@@ -1,0 +1,25 @@
+[lint]
+select = ["TID251", "TID253"]
+
+[lint.flake8-tidy-imports]
+banned-module-level-imports = ["aio_pika"]
+
+[lint.flake8-tidy-imports.banned-api]
+"aio_pika".msg = "deedlit.ingest/broker.py is the only AMQP seam."
+"alembic".msg = "Only deedlit.catalog owns Postgres."
+"boto3".msg = "Only deedlit.catalog owns the object store."
+"botocore".msg = "Only deedlit.catalog owns the object store."
+"httpx".msg = "Outbound HTTP goes through the service's client module. deedlit.metadata makes no calls."
+"neo4j".msg = "Only deedlit.graph owns Neo4j."
+"psycopg".msg = "Only deedlit.catalog owns Postgres."
+"qdrant_client".msg = "Only deedlit.search/search/store.py talks to Qdrant."
+"sqlalchemy".msg = "Only deedlit.catalog owns Postgres."
+
+[lint.per-file-ignores]
+"**/tests/**" = ["TID251"]
+"deedlit.api/clients.py" = ["TID251"]
+"deedlit.catalog/{alembic,catalog,migration}/**" = ["TID251"]
+"deedlit.graph/graph/{db,rebuild,repository}.py" = ["TID251"]
+"deedlit.ingest/{broker,job_ledger,ledger,pipeline,settings_client}.py" = ["TID251"]
+"deedlit.search/search/{rebuild,store}.py" = ["TID251"]
+"deedlit.vision/app.py" = ["TID251"]

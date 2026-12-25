@@ -261,6 +261,51 @@
           }
         }
       }
+    },
+    {
+      "includes": ["deedlit.dev.ui/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["next", "next/**", "@/**"],
+                    "message": "This package is app-agnostic. Routing and app logic stay in the consuming app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "deedlit.dev.comfyhelper/**",
+        "!deedlit.dev.comfyhelper/lib/library/db/**",
+        "!deedlit.dev.comfyhelper/lib/library/repositories/**",
+        "!deedlit.dev.comfyhelper/lib/library/storage/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["pg", "neo4j-driver", "ioredis", "@qdrant/**", "@aws-sdk/**"],
+                    "message": "This app is a gateway client. Reach datastores through deedlit.api."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

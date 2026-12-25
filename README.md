@@ -161,7 +161,7 @@ the catalog and writes the Qdrant point — catalog presence is the latch.
 - **Docker** (Compose) for datastores and observability
 
 On Windows/PowerShell, activate Node per session: `fnm env --use-on-cd | Out-String | Invoke-Expression`.
-See [`AGENTS.md`](./AGENTS.md) for the full toolchain layout.
+See [`docs/agents/toolchain.md`](./docs/agents/toolchain.md) for the full toolchain layout.
 
 ## Getting started
 

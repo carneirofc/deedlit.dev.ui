@@ -1,28 +1,9 @@
-# deedlit.dev.comfyhelper — ComfyHelper UI
+# deedlit.dev.comfyhelper
 
-## Purpose
-- Next.js app (port 3000): UI for browsing and managing the generated-image library — hybrid search, tag/safety filters, Neo4j graph filter, and an admin page for ingestion, source folders, cache, and maintenance jobs.
-
-## Ownership
-- UI only. No database, no direct datastore access — every read/write proxies through the `deedlit.api` gateway.
-- Must not own app-agnostic primitives (those belong in `deedlit.dev.ui`) and must not reimplement MCP tools (those live in `deedlit.api/mcp.py`).
-
-## Local Contracts
-- Source of truth for architecture: `IMAGE_LIBRARY.md` + `README.md` + the actual code (`lib/api-client.ts`, `app/api/mcp/route.ts`, `app/api/library/**`, `lib/library/**`, `lib/store/**`).
-- ⚠️ `.github/copilot-instructions.md` and `.github/instructions/architecture.instructions.md` describe a pre-refactor Prisma/contracts/messaging/worker monolith that no longer exists — do not follow them for architecture; prefer `IMAGE_LIBRARY.md` and the current tree.
-- `package.json` name `deedlit.dev.comfyhelper`; talks to the gateway at `DEEDLIT_API_URL` (default `http://localhost:8088`). `dev` starts Redis then `next dev`.
-- Playwright configs: `playwright.config.ts` (e2e, `tests/e2e`), `playwright.unit.config.ts` (`tests/unit/*.unit.ts`), `playwright.verify.config.ts` (`*verify*.spec.ts`). Only `test:e2e*` scripts are wired into `package.json`.
-- Cross-service id helper: `lib/library/id-scheme.ts` (see [`../id-scheme/`](../id-scheme/AGENTS.md)).
-
-## Work Guidance
-- Keep the app a gateway client — no datastore logic. New backend behavior belongs in the owning FastAPI service, exposed via `deedlit.api`.
-
-## Verification
-- `pnpm run lint` (Biome; root `biome.jsonc`) · `pnpm run build` · `pnpm run test:e2e` (from repo root: `pnpm run dev:comfyhelper`).
-- `pnpm run lint` reports zero errors here under the aggressive Biome config (warnings and infos remain as the backlog); keep it that way. The pre-commit hook lints every staged file, so a new error blocks the commit. Suppressions use `// biome-ignore <rule>: <reason>` and must state why the code is intentional.
-
-## Child Guides
-- None.
+- UI only: every read and write goes through the `deedlit.api` gateway (`lib/api-client.ts`). New backend behaviour belongs in the owning service. Datastore drivers remain in `lib/library/{db,repositories,storage}`; do not add uses.
+- `app/api/mcp/route.ts` only proxies to the gateway. Do not implement MCP tools here.
+- Architecture: `IMAGE_LIBRARY.md`.
+- Unit tests: `pnpm exec playwright test -c playwright.unit.config.ts`. There are no e2e tests yet, although `test:e2e` exists.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
