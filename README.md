@@ -1,5 +1,12 @@
 # deedlit.dev — Monorepo
 
+[![Pages deployment](https://github.com/carneirofc/deedlit.dev.ui/actions/workflows/storybook-pages.yml/badge.svg?branch=master)](https://github.com/carneirofc/deedlit.dev.ui/actions/workflows/storybook-pages.yml)
+[![site: live](https://img.shields.io/badge/site-live-222222?logo=githubpages&logoColor=white)](https://carneirofc.github.io/deedlit.dev.ui/)
+[![storybook: live](https://img.shields.io/badge/storybook-live-FF4785?logo=storybook&logoColor=white)](https://carneirofc.github.io/deedlit.dev.ui/ui/storybook/)
+[![Latest release](https://img.shields.io/github/v/release/carneirofc/deedlit.dev.ui)](https://github.com/carneirofc/deedlit.dev.ui/releases)
+![node: 22+](https://img.shields.io/badge/node-22%2B-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 A self-hosted library for the images you generate locally with ComfyUI and
 Automatic1111. **ComfyHelper** ingests a folder of outputs, parses the
 metadata embedded in each file (prompt, tags, parameters, model/LoRA
