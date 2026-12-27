@@ -85,7 +85,7 @@ flowchart LR
 | Package | Port | Description |
 |---|---|---|
 | [`deedlit.dev.comfyhelper`](./deedlit.dev.comfyhelper/) | 3000 | ComfyHelper UI for the image library |
-| [`deedlit.dev.ui`](./deedlit.dev.ui/) | — | Shared `@carneirofc/ui` component library — [live Storybook](https://carneirofc.github.io/deedlit.dev/ui/storybook/) |
+| [`deedlit.dev.ui`](./deedlit.dev.ui/) | — | Shared `@carneirofc/ui` component library — [live Storybook](https://carneirofc.github.io/deedlit.dev.ui/ui/storybook/) |
 
 The public landing site (home, books, gallery, services) lives in
 [`carneirofc/deedlit.dev.portal`](https://github.com/carneirofc/deedlit.dev.portal).
@@ -102,7 +102,7 @@ admin page for ingestion, source folders, cache and maintenance jobs:
 #### @carneirofc/ui — Storybook
 
 Every shared component is documented in Storybook — browse it live at
-[carneirofc.github.io/deedlit.dev/ui/storybook](https://carneirofc.github.io/deedlit.dev/ui/storybook/)
+[carneirofc.github.io/deedlit.dev.ui/ui/storybook](https://carneirofc.github.io/deedlit.dev.ui/ui/storybook/)
 (see [GitHub Pages](#github-pages)):
 
 ![@carneirofc/ui Storybook](./docs/screenshots/ui-storybook.png)
@@ -202,10 +202,10 @@ single compose file for the repo).
 The repo publishes a single GitHub Pages site via
 [`storybook-pages.yml`](./.github/workflows/storybook-pages.yml):
 
-- **<https://carneirofc.github.io/deedlit.dev/>** — the monorepo landing page
+- **<https://carneirofc.github.io/deedlit.dev.ui/>** — the monorepo landing page
   (source: [`docs/site/index.html`](./docs/site/index.html)), showcasing the apps,
   services, architecture and screenshots.
-- **<https://carneirofc.github.io/deedlit.dev/ui/storybook/>** — the
+- **<https://carneirofc.github.io/deedlit.dev.ui/ui/storybook/>** — the
   `@carneirofc/ui` Storybook.
 
 The workflow runs on every push to `master` that touches `deedlit.dev.ui/`,
