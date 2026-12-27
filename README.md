@@ -21,6 +21,25 @@ dependency.
 The web apps are an pnpm workspace; the image-library backend is a mesh of standalone
 **FastAPI** services (database-per-service, HTTP-only) managed with `uv`.
 
+![ComfyHelper library in the dark theme: a masonry grid of generated pictures below the path and excluded-tag filters](./docs/screenshots/comfyhelper-library.webp)
+
+## Screenshots
+
+The pictures, prompts, models and jobs in these screenshots are invented.
+
+| Image detail | Similar images |
+|---|---|
+| ![Detail page of a still life with its prompt, tags, LoRA and generation parameters](./docs/screenshots/comfyhelper-detail.webp) | ![Results of a similar-image search from a seascape, each with its similarity score](./docs/screenshots/comfyhelper-similar.webp) |
+
+| Backend admin | Light theme |
+|---|---|
+| ![Admin page with maintenance actions and a running ingestion job broken down by pipeline stage](./docs/screenshots/comfyhelper-admin.webp) | ![ComfyHelper library in the light theme](./docs/screenshots/comfyhelper-library-light.webp) |
+
+`pnpm --filter deedlit.dev.comfyhelper screenshots` takes them again: it runs the
+real app against a mock gateway that serves generated sample pictures. Set
+`CHROMIUM_PATH` to use an installed browser, and `STORYBOOK_URL` to include a
+running Storybook.
+
 ## Architecture
 
 The frontends talk only to the `deedlit.api` gateway (BFF). Each owning service is
@@ -92,12 +111,8 @@ The public landing site (home, books, gallery, services) lives in
 
 #### ComfyHelper — image library
 
-Library browser with hybrid search, tag/safety filters and a Neo4j graph filter;
-admin page for ingestion, source folders, cache and maintenance jobs:
-
-| Image library | Backend admin |
-|---|---|
-| ![ComfyHelper library](./docs/screenshots/comfyhelper-library.png) | ![ComfyHelper admin](./docs/screenshots/comfyhelper-admin.png) |
+Library browser with hybrid search, tag, rating and path filters; an admin page
+for ingestion, source folders and maintenance jobs. See [Screenshots](#screenshots).
 
 #### @carneirofc/ui — Storybook
 
@@ -105,7 +120,7 @@ Every shared component is documented in Storybook — browse it live at
 [carneirofc.github.io/deedlit.dev.ui/ui/storybook](https://carneirofc.github.io/deedlit.dev.ui/ui/storybook/)
 (see [GitHub Pages](#github-pages)):
 
-![@carneirofc/ui Storybook](./docs/screenshots/ui-storybook.png)
+![Storybook in the dark theme, showing buttons, tabs, checkboxes, pagination and tag filters at three effect intensities](./docs/screenshots/ui-storybook.webp)
 
 ### Services (FastAPI, `uv` per-package venv)
 
